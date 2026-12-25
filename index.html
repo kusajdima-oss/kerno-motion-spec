@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<link rel="stylesheet" href="fonts/fonts.css" />
+<style>
+  @font-face { font-family:"Archivo Black"; src:url(fonts/ArchivoBlack-Regular.ttf); }
+  :root { --blue:#2b3bff; --yellow:#ffd23f; --pink:#ff6fb1; --cream:#f6f0e6; --ink:#14110f; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:1080px; height:1920px; overflow:hidden; background:var(--ink); }
+  #root { position:relative; width:1080px; height:1920px; overflow:hidden; font-family:"Inter Tight", sans-serif; color:#fff; }
+  .abs { position:absolute; } .layer { position:absolute; inset:0; }
+  .bp { position:absolute; inset:0; }                                   /* background colour panels */
+  #p1 { background:var(--blue); z-index:1; } #p2 { background:var(--pink); z-index:2; } #p3 { background:var(--yellow); z-index:3; }
+  #p4 { background:var(--cream); z-index:4; } #p5 { background:var(--ink); z-index:5; } #p6 { background:var(--blue); z-index:6; }
+  .halftone { position:absolute; inset:0; opacity:.16; mix-blend-mode:multiply; background-image:radial-gradient(circle, #000 28%, transparent 30%); background-size:22px 22px; -webkit-mask:linear-gradient(120deg, #000 0%, transparent 55%); mask:linear-gradient(120deg, #000 0%, transparent 55%); }
+  .gt { font-family:"Archivo Black", sans-serif; letter-spacing:-.035em; line-height:.86; white-space:nowrap; text-transform:uppercase; }
+  .spr { position:absolute; background-repeat:no-repeat; filter:drop-shadow(0 40px 36px rgba(0,0,0,.28)); }
+  .star { position:absolute; width:60px; height:60px; margin:-30px 0 0 -30px; z-index:40; filter:drop-shadow(0 0 10px rgba(255,255,255,.9)); }
+  #stage { left:0; top:0; width:1080px; height:1920px; perspective:5200px; z-index:20; }
+  /* ---------- phone (titanium, Apple-style beauty shot) ---------- */
+  #phoneRig { left:240px; top:300px; width:600px; height:1300px; transform-style:preserve-3d; }
+  #phone { left:0; top:0; width:600px; height:1300px; border-radius:98px; transform-style:preserve-3d;
+    background:linear-gradient(135deg,#e9ebef 0%,#9a9da5 18%,#f5f6f8 34%,#6a6d75 52%,#d3d5da 70%,#8b8e96 88%,#e4e6ea 100%);
+    box-shadow:0 60px 120px rgba(0,0,0,.45), 0 0 0 2px rgba(255,255,255,.35) inset; padding:7px; }
+  #bezel { position:absolute; left:7px; top:7px; right:7px; bottom:7px; border-radius:91px; background:#050506; }
+  #screen { position:absolute; left:20px; top:20px; width:560px; height:1260px; border-radius:80px; overflow:hidden; background:#0b0d1a; }
+  .btnL { position:absolute; left:-5px; width:6px; border-radius:3px; background:linear-gradient(90deg,#6a6d75,#d6d8dd); } .btnR { position:absolute; right:-5px; width:6px; height:190px; top:330px; border-radius:3px; background:linear-gradient(270deg,#6a6d75,#d6d8dd); }
+  #island { position:absolute; left:205px; top:16px; width:150px; height:42px; border-radius:22px; background:#000; z-index:30; }
+  #glare { position:absolute; inset:0; z-index:35; pointer-events:none; background:linear-gradient(110deg, rgba(255,255,255,0) 36%, rgba(255,255,255,.14) 46%, rgba(255,255,255,.02) 52%, rgba(255,255,255,0) 60%); transform:translateX(-120%); }
+  #rimGlint { position:absolute; inset:0; border-radius:98px; pointer-events:none; z-index:36; background:linear-gradient(100deg, rgba(255,255,255,0) 35%, rgba(255,255,255,.9) 50%, rgba(255,255,255,0) 65%); mix-blend-mode:overlay; opacity:0; }
+  .scr { position:absolute; inset:0; } .st { position:absolute; top:22px; font-size:22px; font-weight:700; z-index:25; color:#fff; }
+  .abs2 { position:absolute; }
+  #scrHome, #scrSwap { background:linear-gradient(180deg,#10163a 0%,#0a0e24 55%,#080b1c 100%); }
+  .hd { left:34px; top:84px; display:flex; align-items:center; gap:14px; font-size:27px; font-weight:800; }
+  .av { width:52px; height:52px; border-radius:50%; background:conic-gradient(from 200deg,var(--pink),var(--blue),var(--yellow),var(--pink)); }
+  .bell { right:34px; top:84px; width:52px; height:52px; border-radius:50%; background:rgba(255,255,255,.1); display:flex; align-items:center; justify-content:center; font-size:26px; }
+  #balL { left:34px; top:176px; font-size:22px; font-weight:700; letter-spacing:.16em; color:rgba(200,210,255,.6); }
+  #bal { left:34px; top:202px; width:500px; font-size:78px; font-weight:900; letter-spacing:-.04em; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  #delta { left:36px; top:298px; padding:7px 16px; border-radius:24px; background:rgba(120,255,180,.16); color:#7dffb4; font-weight:800; font-size:24px; }
+  #chart { left:20px; top:352px; width:520px; height:150px; }
+  #acts { left:34px; top:530px; width:492px; display:flex; justify-content:space-between; }
+  .act { width:132px; text-align:center; font-size:22px; font-weight:700; color:rgba(255,255,255,.85); }
+  .act b { display:flex; width:92px; height:92px; margin:0 auto 14px; border-radius:30px; align-items:center; justify-content:center; font-size:42px; background:rgba(255,255,255,.08); border:2px solid rgba(255,255,255,.14); }
+  .act.hot b { background:var(--yellow); color:var(--ink); border-color:transparent; box-shadow:0 0 40px rgba(255,210,63,.55); }
+  #asH { left:34px; top:704px; width:492px; font-size:26px; font-weight:800; } #asH span { float:right; margin-right:0; color:rgba(200,210,255,.6); font-size:22px; font-weight:700; }
+  .row { position:absolute; left:26px; width:508px; height:100px; border-radius:30px; background:rgba(255,255,255,.07); border:2px solid rgba(255,255,255,.08); display:flex; align-items:center; gap:18px; padding:0 22px; }
+  .tk { width:62px; height:62px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:30px; }
+  .row .n { flex:1; font-size:26px; font-weight:800; line-height:1.1; } .row .n small { display:block; margin-top:4px; font-size:20px; font-weight:600; color:rgba(200,210,255,.6); }
+  .row .v { text-align:right; font-size:26px; font-weight:800; line-height:1.1; font-variant-numeric:tabular-nums; } .row .v small { display:block; margin-top:4px; font-size:20px; font-weight:700; color:#7dffb4; }
+  #r1 { top:748px; } #r2 { top:860px; } #r3 { top:972px; }
+  .tabs { position:absolute; left:22px; right:22px; bottom:26px; height:96px; border-radius:48px; background:rgba(255,255,255,.1); border:2px solid rgba(255,255,255,.12); display:flex; justify-content:space-around; align-items:center; font-size:32px; z-index:20; backdrop-filter:blur(8px); }
+  .tabs i { font-style:normal; opacity:.55; } .tabs i.on { opacity:1; color:var(--yellow); }
+  #swT { position:absolute; left:0; top:84px; width:560px; text-align:center; font-size:30px; font-weight:900; }
+  .box { position:absolute; left:28px; width:504px; height:200px; border-radius:40px; background:rgba(255,255,255,.08); border:2px solid rgba(255,255,255,.12); padding:28px 32px; }
+  .box .l { font-size:20px; font-weight:700; letter-spacing:.16em; color:rgba(200,210,255,.6); } .box .a { margin-top:22px; font-size:70px; font-weight:900; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+  .box .t { position:absolute; right:28px; top:28px; display:flex; align-items:center; gap:10px; padding:7px 16px 7px 7px; border-radius:30px; background:rgba(255,255,255,.12); font-size:24px; font-weight:800; }
+  .box .t i { width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-style:normal; font-size:21px; font-weight:900; }
+  #bx1 { top:150px; } #bx2 { top:384px; }
+  #swA { position:absolute; left:228px; top:334px; width:104px; height:104px; border-radius:50%; background:var(--yellow); color:var(--ink); display:flex; align-items:center; justify-content:center; font-size:50px; font-weight:900; z-index:5; box-shadow:0 0 0 12px #0a0e24, 0 0 40px rgba(255,210,63,.55); }
+  .dr { position:absolute; left:34px; width:492px; display:flex; justify-content:space-between; font-size:23px; font-weight:600; color:rgba(200,210,255,.7); } .dr b { color:#fff; font-weight:800; }
+  #d1 { top:640px; } #d2 { top:690px; } #d3 { top:740px; }
+  #swB { position:absolute; left:28px; top:830px; width:504px; height:118px; border-radius:59px; background:var(--yellow); color:var(--ink); display:flex; align-items:center; justify-content:center; gap:18px; font-size:44px; font-weight:900; box-shadow:0 0 50px rgba(255,210,63,.45), 0 10px 0 #b5901a; }
+  #spin { display:none; width:44px; height:44px; border-radius:50%; border:7px solid rgba(20,17,15,.2); border-top-color:var(--ink); }
+  #done { position:absolute; inset:0; z-index:24; display:flex; flex-direction:column; align-items:center; justify-content:center; padding-bottom:120px; background:radial-gradient(circle at 50% 40%, rgba(255,210,63,.3), rgba(8,11,28,0) 60%), #080b1c; }
+  #done .ck { width:210px; height:210px; border-radius:50%; background:var(--yellow); display:flex; align-items:center; justify-content:center; box-shadow:0 0 110px rgba(255,210,63,.7); }
+  #done .tt { margin-top:38px; font-size:60px; font-weight:900; } #done .ss { margin-top:10px; font-size:28px; font-weight:600; color:rgba(200,210,255,.75); }
+  #finger { left:0; top:0; width:110px; height:110px; margin:-55px 0 0 -55px; border-radius:50%; background:radial-gradient(circle, rgba(255,255,255,.75), rgba(255,255,255,.2) 60%, rgba(255,255,255,0) 72%); z-index:50; }
+  #ripple { left:0; top:0; width:110px; height:110px; margin:-55px 0 0 -55px; border-radius:50%; border:6px solid #fff; z-index:50; }
+  .shadowFloor { left:270px; top:1560px; width:540px; height:60px; border-radius:50%; background:radial-gradient(ellipse, rgba(0,0,0,.4), rgba(0,0,0,0) 70%); z-index:19; }
+  /* type */
+  .T { z-index:10; } .Tabove { z-index:30; }
+  #s1a { left:-14px; top:300px; font-size:300px; color:#fff; } #s1b { left:-14px; top:560px; font-size:300px; color:#fff; }
+  #stamp { left:90px; top:1190px; padding:16px 40px 24px; background:var(--yellow); color:var(--ink); font-size:104px; transform:rotate(-4deg); box-shadow:0 14px 0 var(--ink); z-index:25; }
+  #s1logo { left:70px; top:232px; font-size:34px; letter-spacing:.3em; color:#fff; display:flex; align-items:center; gap:16px; font-weight:900; z-index:25; font-family:"Inter Tight"; }
+  #s1logo i { width:54px; height:54px; border-radius:17px; background:var(--yellow); color:var(--ink); font-style:normal; display:flex; align-items:center; justify-content:center; font-size:34px; letter-spacing:0; }
+  #s1tag { left:70px; top:1450px; font-size:30px; letter-spacing:.28em; font-weight:700; color:rgba(255,255,255,.85); z-index:25; }
+  #s2a { left:-10px; top:225px; font-size:240px; color:var(--ink); } #s2b { left:-10px; top:420px; font-size:240px; color:#fff; }
+  #chip1 { left:560px; top:610px; padding:14px 26px; border-radius:40px; background:#fff; color:var(--ink); font-weight:900; font-size:30px; z-index:32; box-shadow:0 18px 0 rgba(20,17,15,.12); }
+  #s3a { left:-10px; top:225px; font-size:200px; color:var(--ink); } #s3b { left:-10px; top:400px; font-size:200px; color:var(--blue); }
+  #sticker { left:600px; top:1330px; padding:18px 30px; border-radius:36px; background:#fff; color:var(--ink); font-size:30px; font-weight:900; z-index:32; box-shadow:0 14px 0 var(--ink); transform:rotate(5deg); line-height:1.15; } #sticker small { display:block; font-size:23px; color:#6a6a72; font-weight:700; }
+  #s4a { left:60px; top:226px; font-size:82px; color:var(--ink); font-family:"Inter Tight"; font-weight:900; letter-spacing:-.03em; z-index:30; }
+  #s4b { left:60px; top:334px; font-size:34px; letter-spacing:.2em; color:rgba(20,17,15,.55); font-weight:800; z-index:30; }
+  #s5a { left:70px; top:250px; font-size:170px; color:transparent; -webkit-text-stroke:4px #fff; } #s5b { left:70px; top:410px; font-size:170px; color:transparent; -webkit-text-stroke:4px #fff; } #s5c { left:70px; top:570px; font-size:170px; color:var(--yellow); }
+  #logoBig { left:0; top:300px; width:1080px; display:flex; flex-direction:column; align-items:center; gap:28px; z-index:25; }
+  #logoBig i { width:200px; height:200px; border-radius:62px; background:var(--yellow); color:var(--ink); font-style:normal; display:flex; align-items:center; justify-content:center; font-size:140px; font-family:"Archivo Black"; box-shadow:0 18px 0 var(--ink); }
+  #logoBig b { font-size:90px; letter-spacing:.28em; padding-left:.28em; font-weight:900; }
+  #cH { left:0; top:820px; width:1080px; text-align:center; font-size:84px; font-weight:900; line-height:1; letter-spacing:-.04em; z-index:25; } #cH span { color:var(--yellow); }
+  #cBtn { left:240px; top:1070px; width:600px; height:160px; border-radius:80px; background:var(--yellow); color:var(--ink); display:flex; align-items:center; justify-content:center; font-size:64px; font-weight:900; box-shadow:0 14px 0 var(--ink); z-index:25; }
+  #cFine { left:0; top:1290px; width:1080px; text-align:center; font-size:28px; letter-spacing:.2em; font-weight:700; color:rgba(255,255,255,.75); z-index:25; }
+  #flash { background:#fff; opacity:0; z-index:90; pointer-events:none; } #grain { opacity:.07; mix-blend-mode:overlay; z-index:80; background-image:repeating-radial-gradient(circle at 17% 23%, #fff 0 1px, transparent 1px 3px); pointer-events:none; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920">
+  <div id="p1" class="bp"><div class="halftone"></div></div><div id="p2" class="bp"><div class="halftone"></div></div><div id="p3" class="bp"><div class="halftone"></div></div>
+  <div id="p4" class="bp"><div class="halftone"></div></div><div id="p5" class="bp"></div><div id="p6" class="bp"><div class="halftone"></div></div>
+
+  <!-- S1 type -->
+  <div id="s1a" class="abs gt T">Your</div><div id="s1b" class="abs gt T">Keys.</div>
+  <div id="s1logo" class="abs"><i>K</i>KERNO</div><div id="stamp" class="abs gt">Your Money.</div><div id="s1tag" class="abs">SELF-CUSTODY WALLET</div>
+  <!-- S2..S5 type (behind the phone) -->
+  <div id="s2a" class="abs gt T">One</div><div id="s2b" class="abs gt T">Wallet.</div>
+  <div id="s3a" class="abs gt T">Swap in</div><div id="s3b" class="abs gt T">one tap.</div>
+  <div id="s4a" class="abs">Your balance,</div><div id="s4b" class="abs">LIVE AND ALL YOURS</div>
+  <div id="s5a" class="abs gt T">Only you</div><div id="s5b" class="abs gt T">hold the</div><div id="s5c" class="abs gt T">keys.</div>
+
+  <!-- 3D props (sprite sheets) -->
+  <div id="key" class="spr" style="z-index:26"></div><div id="keyB" class="spr" style="z-index:26"></div>
+  <div id="cb" class="spr" style="z-index:28"></div><div id="cp" class="spr" style="z-index:28"></div><div id="cy" class="spr" style="z-index:28"></div>
+  <div id="cb2" class="spr" style="z-index:33"></div><div id="cp2" class="spr" style="z-index:33"></div>
+  <div id="lock" class="spr" style="z-index:26"></div>
+
+  <!-- phone -->
+  <div id="stage" class="abs">
+    <div id="phoneRig" class="abs"><div id="phone">
+      <div class="btnL" style="top:250px;height:60px"></div><div class="btnL" style="top:340px;height:110px"></div><div class="btnL" style="top:470px;height:110px"></div><div class="btnR"></div>
+      <div id="bezel"></div>
+      <div id="screen">
+        <div id="island"></div><span class="st" style="left:44px">9:41</span><span class="st" style="right:44px">5G ▮▮▮</span>
+        <div id="scrHome" class="scr">
+          <div class="hd abs2"><div class="av"></div>Main wallet ⌄</div><div class="bell abs2">🔔</div>
+          <div id="balL" class="abs2">TOTAL BALANCE</div><div id="bal" class="abs2">$0.00</div><div id="delta" class="abs2">▲ 3.2% today</div>
+          <svg id="chart" class="abs2" viewBox="0 0 520 150"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dffb4" stop-opacity=".35"/><stop offset="1" stop-color="#7dffb4" stop-opacity="0"/></linearGradient></defs>
+            <path id="cf" d="M0 120 C50 112 80 80 120 90 C160 100 190 55 236 48 C280 40 300 78 346 44 C392 10 430 26 520 6 L520 150 L0 150Z" fill="url(#g1)"/>
+            <path id="cl" d="M0 120 C50 112 80 80 120 90 C160 100 190 55 236 48 C280 40 300 78 346 44 C392 10 430 26 520 6" fill="none" stroke="#7dffb4" stroke-width="6" stroke-linecap="round"/><circle id="cd" r="10" fill="#fff"/></svg>
+          <div id="acts" class="abs2"><div class="act"><b>↑</b>Send</div><div class="act hot" id="actSwap"><b>⇄</b>Swap</div><div class="act"><b>＋</b>Buy</div></div>
+          <div id="asH" class="abs2">Assets <span>See all</span></div>
+          <div id="r1" class="row"><div class="tk" style="background:linear-gradient(135deg,#ff9bcf,#ff6fb1);color:#fff">€</div><div class="n">Euro Coin<small>1,420 EURC</small></div><div class="v">$1,690.00<small>+2.1%</small></div></div>
+          <div id="r2" class="row"><div class="tk" style="background:linear-gradient(135deg,#6b78ff,#2b3bff);color:#fff">$</div><div class="n">USD Coin<small>8,240 USDC</small></div><div class="v">$8,240.00<small>+0.0%</small></div></div>
+          <div id="r3" class="row"><div class="tk" style="background:linear-gradient(135deg,#ffe58a,#ffd23f);color:#14110f">K</div><div class="n">Kerno Points<small>2,550 KRN</small></div><div class="v">$2,550.52<small>+8.4%</small></div></div>
+          <div class="tabs"><i class="on">◉</i><i>↗</i><i>⇄</i><i>▦</i><i>⚙</i></div>
+        </div>
+        <div id="scrSwap" class="scr">
+          <div id="swT" class="abs2">Swap</div>
+          <div id="bx1" class="box"><div class="l">YOU PAY</div><div class="a">1,420</div><div class="t"><i style="background:#ff6fb1;color:#fff">€</i>EURC</div></div>
+          <div id="swA">⇅</div>
+          <div id="bx2" class="box"><div class="l">YOU GET</div><div class="a" id="getA">0.00</div><div class="t"><i style="background:#2b3bff;color:#fff">$</i>USDC</div></div>
+          <div id="d1" class="dr"><span>Rate</span><b>1 EURC = 1.19 USDC</b></div><div id="d2" class="dr"><span>Network fee</span><b>$0.12</b></div><div id="d3" class="dr"><span>Route</span><b>Best price · 3 s</b></div>
+          <div id="swB"><span id="swTxt">Swap</span><div id="spin"></div></div>
+          <div class="tabs"><i>◉</i><i>↗</i><i class="on">⇄</i><i>▦</i><i>⚙</i></div>
+          <div id="done"><div class="ck"><svg width="120" height="120" viewBox="0 0 130 130"><path id="ckp" d="M28 68 L55 94 L102 38" fill="none" stroke="#14110f" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="tt">Swapped</div><div class="ss">1,690 USDC · 3 seconds</div></div>
+        </div>
+        <div id="finger"></div><div id="ripple"></div>
+      </div>
+      <div id="glare"></div>
+    </div></div>
+  </div>
+  <div class="abs shadowFloor" id="floor"></div>
+  <div id="chip1" class="abs">+ $1,690.00 received</div><div id="sticker" class="abs">Done in 3 s ⚡<small>network fee $0.12</small></div>
+
+  <!-- S6 -->
+  <div id="logoBig" class="abs"><i>K</i><b>KERNO</b></div><div id="cH" class="abs">Self-custody,<br/><span>made simple.</span></div><div id="cBtn" class="abs">Get Kerno</div><div id="cFine" class="abs">FREE · iOS &amp; ANDROID</div>
+  <div id="fingerB" class="abs" style="left:0;top:0;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;background:radial-gradient(circle, rgba(255,255,255,.8), rgba(255,255,255,.2) 60%, rgba(255,255,255,0) 72%);z-index:60"></div>
+  <div id="rippleB" class="abs" style="left:0;top:0;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:6px solid #fff;z-index:60"></div>
+  <div id="grain" class="layer"></div><div id="flash" class="layer"></div>
+</div>
+
+<script>
+  window.__timelines = window.__timelines || {};
+  const L = 13.4, tl = gsap.timeline({ paused: true });
+  let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const $ = (q) => document.querySelector(q);
+  const SEQ = "assets3d/";
+  // ---- sprite helper: sheet = tile grid of N frames ----
+  function sprite(sel, sheet, cols, n, size) { const e = $(sel); e.style.width = e.style.height = size + "px"; e.style.backgroundImage = `url(${SEQ}${sheet}.png)`; e.style.backgroundSize = `${cols*size}px auto`; e.dataset.cols = cols; e.dataset.n = n; e.dataset.size = size; setF(e, 0); }
+  function setF(e, f) { const c = +e.dataset.cols, n = +e.dataset.n, s = +e.dataset.size; f = ((Math.round(f) % n) + n) % n; e.style.backgroundPosition = `${-(f % c) * s}px ${-Math.floor(f / c) * s}px`; }
+  function spin(sel, t, d, turns, ease) { const e = $(sel), o = { f: 0 }; const n = +e.dataset.n; tl.to(o, { f: n * turns, duration: d, ease: ease || "none", onUpdate: () => setF(e, o.f) }, t); }
+  sprite("#key", "key_sheet", 6, 36, 560); sprite("#keyB", "key_sheet", 6, 36, 420);
+  sprite("#cb", "coin_blue_sheet", 6, 36, 300); sprite("#cp", "coin_pink_sheet", 6, 36, 300); sprite("#cy", "coin_yellow_sheet", 6, 36, 300);
+  sprite("#cb2", "coin_blue_sheet", 6, 36, 360); sprite("#cp2", "coin_pink_sheet", 6, 36, 360); sprite("#lock", "lock_sheet", 6, 24, 700);
+  // ---- stars ----
+  const STAR = '<svg viewBox="-24 -24 48 48"><path d="M0,-22 Q2,-2 22,0 Q2,2 0,22 Q-2,2 -22,0 Q-2,-2 0,-22Z" fill="#fff"/></svg>';
+  function star(x, y, t, sz, z) { const e = document.createElement("div"); e.className = "star"; e.innerHTML = STAR; $("#root").appendChild(e); gsap.set(e, { left: x, top: y, scale: 0, autoAlpha: 0 });
+    tl.set(e, { autoAlpha: 1 }, t); tl.fromTo(e, { scale: 0, rotation: -40 }, { scale: sz, rotation: 20, duration: .28, ease: "back.out(2.4)", immediateRender: false }, t); tl.to(e, { scale: 0, rotation: 90, duration: .3, ease: "power2.in" }, t + .3); }
+  const flash = (t, a) => { tl.fromTo("#flash", { opacity: 0 }, { opacity: a, duration: .04, immediateRender: false }, t); tl.to("#flash", { opacity: 0, duration: .2 }, t + .04); };
+  // ---- initial states ----
+  gsap.set(["#p2", "#p3", "#p4", "#p5", "#p6"], { xPercent: -101 });
+  gsap.set(["#s2a", "#s2b", "#s3a", "#s3b", "#s4a", "#s4b", "#s5a", "#s5b", "#s5c", "#logoBig", "#cH", "#cBtn", "#cFine", "#fingerB", "#rippleB", "#chip1", "#sticker", "#cb2", "#cp2", "#lock", "#keyB", "#cy"], { autoAlpha: 0 });
+  gsap.set(["#s1a", "#s1b"], { x: -900 }); gsap.set("#stamp", { scale: 0, autoAlpha: 0 }); gsap.set(["#s1logo", "#s1tag"], { autoAlpha: 0, y: 30 });
+  gsap.set("#phoneRig", { autoAlpha: 0, y: 1700, rotationY: -14, rotationX: 3, scale: .78, transformOrigin: "50% 50%" }); gsap.set("#floor", { autoAlpha: 0 });
+  gsap.set("#scrSwap", { autoAlpha: 0 }); gsap.set("#done", { autoAlpha: 0 }); gsap.set("#done .ck", { scale: 0 });
+  const cl = $("#cl"), CL = cl.getTotalLength(); gsap.set(cl, { strokeDasharray: CL, strokeDashoffset: CL }); gsap.set("#cf", { autoAlpha: 0 }); gsap.set("#cd", { autoAlpha: 0 });
+  const ckp = $("#ckp"), CK = ckp.getTotalLength(); gsap.set(ckp, { strokeDasharray: CK, strokeDashoffset: CK });
+  gsap.set(["#key"], { left: 420, top: 760, rotation: 14, autoAlpha: 0, scale: .4 });
+  gsap.set("#cb", { left: 20, top: 880, autoAlpha: 0 }); gsap.set("#cp", { left: 740, top: 900, autoAlpha: 0 });
+  gsap.set("#finger", { x: 300, y: 1000, autoAlpha: 0 }); gsap.set("#ripple", { autoAlpha: 0 });
+  const wipe = (id, t) => tl.to(id, { xPercent: 0, duration: .26, ease: "power3.inOut" }, t);
+
+  // ===== S1 0-1.7 (blue): giant type, key, stamp =====
+  flash(0, .35);
+  tl.to("#s1a", { x: 0, duration: .55, ease: "expo.out" }, .05); tl.to("#s1b", { x: 0, duration: .55, ease: "expo.out" }, .18);
+  tl.to("#s1logo", { autoAlpha: 1, y: 0, duration: .4, ease: "power3.out" }, .3); tl.to("#s1tag", { autoAlpha: 1, y: 0, duration: .4 }, .7);
+  tl.to("#key", { autoAlpha: 1, scale: 1, left: 420, top: 760, rotation: -8, duration: .7, ease: "back.out(1.5)" }, .15); spin("#key", .15, 1.5, 1.1, "power2.out");
+  tl.to("#cb", { autoAlpha: 1, duration: .01 }, .35); tl.fromTo("#cb", { y: 300, scale: .3 }, { y: 0, scale: 1, duration: .6, ease: "back.out(1.8)", immediateRender: false }, .35); spin("#cb", .35, 1.4, 1.4, "power1.out");
+  tl.to("#cp", { autoAlpha: 1, duration: .01 }, .5); tl.fromTo("#cp", { y: 300, scale: .3 }, { y: 0, scale: 1, duration: .6, ease: "back.out(1.8)", immediateRender: false }, .5); spin("#cp", .5, 1.3, -1.2, "power1.out");
+  tl.to("#stamp", { autoAlpha: 1, scale: 1, rotation: -4, duration: .45, ease: "back.out(2.2)" }, .85);
+  [[900, 330, .5, 1], [120, 1130, .8, .8], [960, 1090, 1.0, .9], [700, 1130, 1.15, .7], [330, 1140, 1.3, 1]].forEach(([x, y, t, z]) => star(x, y, t, z));
+  tl.to(["#s1a", "#s1b", "#stamp", "#s1logo", "#s1tag", "#key", "#cb", "#cp"], { y: "-=40", duration: .3, ease: "sine.in" }, 1.4);
+
+  // ===== S2 1.7-3.6 (pink): phone beauty shot =====
+  wipe("#p2", 1.5); tl.set("#p1", { autoAlpha: 0 }, 1.8); tl.set(["#s1a", "#s1b", "#stamp", "#s1logo", "#s1tag", "#key", "#cb", "#cp"], { autoAlpha: 0 }, 1.78);
+  flash(1.56, .3);
+  tl.set("#floor", { autoAlpha: 1 }, 1.6);
+  tl.set("#phoneRig", { autoAlpha: 1 }, 1.6); tl.fromTo("#phoneRig", { y: 1700 }, { y: 170, duration: .8, ease: "expo.out", immediateRender: false }, 1.62);
+  tl.to("#phoneRig", { rotationY: -6, rotationX: 2, scale: .8, duration: 1.8, ease: "sine.inOut" }, 1.8);
+  tl.to(["#s2a", "#s2b"], { autoAlpha: 1, duration: .01 }, 1.75); tl.fromTo(["#s2a", "#s2b"], { yPercent: 40, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: .45, ease: "expo.out", stagger: .08, immediateRender: false }, 1.75);
+  tl.fromTo("#glare", { xPercent: -140 }, { xPercent: 140, duration: 1.1, ease: "power2.inOut", immediateRender: false }, 2.2);
+  tl.to(["#chip1"], { autoAlpha: 1, duration: .01 }, 2.45); tl.fromTo("#chip1", { scale: .2, rotation: -20 }, { scale: 1, rotation: 6, duration: .5, ease: "back.out(2.4)", immediateRender: false }, 2.45);
+  tl.set("#cb2", { left: 70, top: 1020 }, 0); tl.set("#cp2", { left: 700, top: 1080 }, 0);
+  tl.to("#cb2", { autoAlpha: 1, duration: .01 }, 2.0); tl.fromTo("#cb2", { y: 320, scale: .3 }, { y: 0, scale: 1, duration: .6, ease: "back.out(1.8)", immediateRender: false }, 2.0); spin("#cb2", 2.0, 1.8, 1.0, "power1.out");
+  tl.to("#cp2", { autoAlpha: 1, duration: .01 }, 2.15); tl.fromTo("#cp2", { y: 320, scale: .3 }, { y: 0, scale: 1, duration: .6, ease: "back.out(1.8)", immediateRender: false }, 2.15); spin("#cp2", 2.15, 1.8, -1.0, "power1.out");
+  // home UI builds
+  tl.from(["#scrHome .hd", "#scrHome .bell", "#balL", "#bal", "#delta"], { autoAlpha: 0, y: 30, duration: .4, ease: "power3.out", stagger: .06 }, 2.0);
+  const bal = { v: 0 }; tl.to(bal, { v: 12480.52, duration: 1.3, ease: "power2.out", onUpdate: () => { $("#bal").textContent = "$" + bal.v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); } }, 2.1);
+  tl.to(cl, { strokeDashoffset: 0, duration: 1.1, ease: "power2.inOut" }, 2.2); tl.to("#cf", { autoAlpha: 1, duration: .6 }, 2.8); tl.set("#cd", { autoAlpha: 1 }, 2.2);
+  const cd = { p: 0 }; tl.to(cd, { p: 1, duration: 1.1, ease: "power2.inOut", onUpdate: () => { const pt = cl.getPointAtLength(CL * cd.p); gsap.set("#cd", { attr: { cx: pt.x, cy: pt.y } }); } }, 2.2);
+  tl.from(["#acts", "#asH"], { autoAlpha: 0, y: 40, duration: .4, ease: "back.out(1.6)", stagger: .08 }, 2.6); tl.from([".row"], { autoAlpha: 0, x: 90, duration: .45, ease: "power3.out", stagger: .09 }, 2.8);
+  tl.from(".tabs", { autoAlpha: 0, y: 60, duration: .4 }, 3.0);
+  [[250, 380, 2.1, 1], [880, 520, 2.4, 1.1], [150, 1250, 2.7, .8], [930, 1180, 2.9, .9], [560, 300, 3.1, .7]].forEach(([x, y, t, z]) => star(x, y, t, z));
+
+  // ===== S3 3.6-5.4 (yellow): swap =====
+  wipe("#p3", 3.4); flash(3.46, .3); tl.set("#p2", { autoAlpha: 0 }, 3.7); tl.to(["#s2a", "#s2b", "#chip1", "#cb2", "#cp2"], { autoAlpha: 0, duration: .01 }, 3.55);
+  tl.to("#phoneRig", { rotationY: 0, rotationX: 0, scale: .82, y: 190, x: 0, duration: .8, ease: "power3.inOut" }, 3.4);
+  tl.to(["#s3a", "#s3b"], { autoAlpha: 1, duration: .01 }, 3.55); tl.fromTo(["#s3a", "#s3b"], { yPercent: 40, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: .45, ease: "expo.out", stagger: .08, immediateRender: false }, 3.55);
+  tl.fromTo("#finger", { x: 380, y: 760, autoAlpha: 0 }, { x: 330, y: 575, autoAlpha: 1, duration: .4, ease: "power2.out", immediateRender: false }, 3.55);   // tap Swap (home coords)
+  tl.to("#finger", { scale: .8, duration: .08 }, 3.98); tl.to("#actSwap b", { scale: .86, duration: .08 }, 3.98); tl.to("#actSwap b", { scale: 1, duration: .25, ease: "back.out(3)" }, 4.07);
+  tl.fromTo("#ripple", { autoAlpha: .9, scale: .3, x: 330, y: 575 }, { autoAlpha: 0, scale: 1.9, duration: .55, ease: "power2.out", immediateRender: false }, 4.0); tl.to("#finger", { autoAlpha: 0, duration: .12 }, 4.1);
+  tl.set("#scrSwap", { autoAlpha: 1 }, 4.12); tl.fromTo("#scrSwap", { xPercent: 100 }, { xPercent: 0, duration: .45, ease: "expo.out", immediateRender: false }, 4.12); tl.fromTo("#scrHome", { xPercent: 0 }, { xPercent: -25, duration: .45, ease: "power3.out", immediateRender: false }, 4.12);
+  tl.from(["#bx1", "#bx2", "#swA", ".dr", "#swB"], { autoAlpha: 0, y: 50, duration: .4, ease: "power3.out", stagger: .06 }, 4.3);
+  const get = { v: 0 }; tl.to(get, { v: 1690, duration: .8, ease: "power2.out", onUpdate: () => { $("#getA").textContent = get.v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); } }, 4.5);
+  tl.fromTo("#finger", { x: 280, y: 960, autoAlpha: 0, scale: 1 }, { x: 280, y: 885, autoAlpha: 1, duration: .35, ease: "power2.out", immediateRender: false }, 4.7);
+  tl.to("#finger", { scale: .8, duration: .08 }, 5.05); tl.to("#swB", { scale: .95, y: 6, duration: .08 }, 5.05); tl.to("#swB", { scale: 1, y: 0, duration: .25, ease: "back.out(3)" }, 5.14);
+  tl.fromTo("#ripple", { autoAlpha: .9, scale: .3, x: 280, y: 885 }, { autoAlpha: 0, scale: 1.9, duration: .5, ease: "power2.out", immediateRender: false }, 5.07); tl.to("#finger", { autoAlpha: 0, duration: .1 }, 5.15);
+  tl.set("#spin", { display: "block" }, 5.1); tl.set("#swTxt", { textContent: "Swapping" }, 5.1); tl.to("#spin", { rotation: 540, duration: .6, ease: "none" }, 5.1);
+  // coins swap over the phone (3D props), arcs
+  tl.set("#cb2", { left: 150, top: 760, zIndex: 33 }, 5.0); tl.set("#cp2", { left: 580, top: 1000, zIndex: 33 }, 5.0);
+  tl.set(["#cb2", "#cp2"], { autoAlpha: 1, scale: .6 }, 5.0);
+  tl.to("#cb2", { x: 430, y: 240, duration: .45, ease: "power2.inOut" }, 5.0); tl.to("#cp2", { x: -430, y: -240, duration: .45, ease: "power2.inOut" }, 5.0);
+  spin("#cb2", 5.0, .45, .8); spin("#cp2", 5.0, .45, -.8);
+  tl.to(["#cb2", "#cp2"], { autoAlpha: 0, scale: .2, duration: .15 }, 5.5);
+  tl.set("#done", { autoAlpha: 1 }, 5.35); tl.fromTo("#done", { opacity: 0 }, { opacity: 1, duration: .15, immediateRender: false }, 5.35);
+  tl.to("#done .ck", { scale: 1, duration: .45, ease: "back.out(2.2)" }, 5.37); tl.to(ckp, { strokeDashoffset: 0, duration: .3 }, 5.55);
+  tl.set("#sticker", { autoAlpha: 1 }, 5.45); tl.fromTo("#sticker", { scale: .2, rotation: -14 }, { scale: 1, rotation: 5, duration: .45, ease: "back.out(2.4)", immediateRender: false }, 5.45);
+  flash(5.35, .35); [[330, 1450, 5.4, 1.2], [770, 1330, 5.5, .9], [180, 1000, 5.55, .8], [940, 1000, 5.6, 1]].forEach(([x, y, t, z]) => star(x, y, t, z));
+
+  // ===== S4 5.4-7.2 (cream): macro balance =====
+  wipe("#p4", 5.9); tl.set("#p3", { autoAlpha: 0 }, 6.2); tl.to(["#s3a", "#s3b", "#sticker"], { autoAlpha: 0, duration: .01 }, 6.15);
+  tl.to("#phoneRig", { rotationY: 4, rotationX: 4, scale: 1.45, y: 330, x: 30, duration: 1.0, ease: "power3.inOut" }, 5.95);
+  tl.set("#scrSwap", { autoAlpha: 0 }, 6.15); tl.set("#scrHome", { xPercent: 0 }, 6.15);
+  tl.set("#cd", { autoAlpha: 1 }, 6.15);
+  tl.to(["#s4a"], { autoAlpha: 1, duration: .01 }, 6.2); tl.fromTo(["#s4a"], { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .45, ease: "expo.out", immediateRender: false }, 6.2);
+  const bal2 = { v: 12480.52 }; tl.to(bal2, { v: 14170.52, duration: .8, ease: "power2.inOut", onUpdate: () => { $("#bal").textContent = "$" + bal2.v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); } }, 6.3);
+  tl.fromTo("#glare", { xPercent: -140 }, { xPercent: 140, duration: .9, ease: "power2.inOut", immediateRender: false }, 6.35);
+  [[800, 700, 6.35, 1.3], [260, 820, 6.5, .9], [930, 1040, 6.65, .8], [150, 1100, 6.75, 1]].forEach(([x, y, t, z]) => star(x, y, t, z));
+  tl.set("#cy", { left: 730, top: 1200 }, 0); 
+
+  // ===== S5 7.2-9.4 (ink): lock =====
+  wipe("#p5", 7.2); tl.set("#p4", { autoAlpha: 0 }, 7.5); tl.to(["#s4a", "#s4b", "#cy"], { autoAlpha: 0, duration: .01 }, 7.4);
+  flash(7.26, .3); tl.to("#phoneRig", { y: 2000, rotationX: 12, duration: .5, ease: "power3.in" }, 7.2); tl.to("#floor", { autoAlpha: 0, duration: .2 }, 7.2);
+  tl.set("#lock", { left: 190, top: 800 }, 0); tl.set("#lock", { autoAlpha: 1 }, 7.5); tl.fromTo("#lock", { scale: .3, y: 200 }, { scale: 1, y: 0, duration: .65, ease: "back.out(1.7)", immediateRender: false }, 7.5);
+  const lk = { f: 0 }; tl.to(lk, { f: 23, duration: .5, ease: "power3.in", onUpdate: () => setF($("#lock"), lk.f) }, 8.2);
+  tl.to(["#s5a", "#s5b", "#s5c"], { autoAlpha: 1, duration: .01 }, 7.5); tl.fromTo(["#s5a", "#s5b", "#s5c"], { x: -700 }, { x: 0, duration: .5, ease: "expo.out", stagger: .09, immediateRender: false }, 7.5);
+  tl.to("#lock", { scale: 1.08, duration: .09, yoyo: true, repeat: 1 }, 8.7); flash(8.7, .35);
+  [[800, 900, 8.7, 1.4], [260, 1000, 8.75, 1], [880, 1300, 8.8, 1.1], [200, 1250, 8.85, .9]].forEach(([x, y, t, z]) => star(x, y, t, z));
+  tl.to("#lock", { y: -14, duration: .8, ease: "sine.inOut", yoyo: true, repeat: 1 }, 8.9);
+
+  // ===== S6 9.4-13 (blue): CTA =====
+  wipe("#p6", 9.4); flash(9.46, .3); tl.to(["#s5a", "#s5b", "#s5c", "#lock"], { autoAlpha: 0, duration: .01 }, 9.6);
+  tl.to("#logoBig", { autoAlpha: 1, duration: .01 }, 9.45); tl.fromTo("#logoBig", { scale: .5 }, { scale: 1, duration: .55, ease: "back.out(1.8)", immediateRender: false }, 9.45);
+  tl.set("#keyB", { left: 690, top: 90 }, 0); tl.to("#keyB", { autoAlpha: 1, duration: .01 }, 9.8); tl.fromTo("#keyB", { scale: .3, rotation: 30 }, { scale: 1, rotation: -10, duration: .7, ease: "back.out(1.6)", immediateRender: false }, 9.8); spin("#keyB", 9.8, 3.2, 2.2, "power1.out");
+  tl.to("#cH", { autoAlpha: 1, duration: .01 }, 10.1); tl.fromTo("#cH", { y: 50 }, { y: 0, duration: .5, ease: "power3.out", immediateRender: false }, 10.1);
+  tl.to("#cBtn", { autoAlpha: 1, duration: .01 }, 10.35); tl.fromTo("#cBtn", { scale: .4 }, { scale: 1, duration: .5, ease: "back.out(2)", immediateRender: false }, 10.35);
+  tl.to("#cFine", { autoAlpha: 1, duration: .3 }, 10.65);
+  tl.to("#cBtn", { scale: 1.04, duration: .35, yoyo: true, repeat: 3, ease: "sine.inOut" }, 10.8);
+  tl.fromTo("#fingerB", { x: 700, y: 1380, autoAlpha: 0, scale: 1 }, { x: 590, y: 1180, autoAlpha: 1, duration: .5, ease: "power2.out", immediateRender: false }, 11.7);
+  tl.to("#fingerB", { scale: .8, duration: .08 }, 12.3); tl.to("#cBtn", { scale: .95, y: 6, duration: .08 }, 12.3); tl.to("#cBtn", { scale: 1, y: 0, duration: .25, ease: "back.out(3)" }, 12.4);
+  tl.fromTo("#rippleB", { autoAlpha: .9, scale: .3, x: 590, y: 1180 }, { autoAlpha: 0, scale: 2.2, duration: .6, ease: "power2.out", immediateRender: false }, 12.32); tl.to("#fingerB", { autoAlpha: 0, duration: .2 }, 12.45);
+  flash(12.32, .3); [[200, 420, 10.1, 1.2], [880, 300, 10.4, 1], [160, 1150, 10.7, .9], [930, 1180, 11.0, 1.1], [540, 1400, 12.4, 1.3], [300, 1300, 12.45, .9], [800, 1320, 12.5, 1]].forEach(([x, y, t, z]) => star(x, y, t, z));
+
+  tl.to({}, { duration: .01 }, L - .01); tl.pause(0);
+  const master = gsap.timeline({ paused: true }); master.add(tl.tweenFromTo(0, L, { ease: "none", duration: L }), 0); window.__timelines["main"] = master;
+</script>
+</body>
+</html>

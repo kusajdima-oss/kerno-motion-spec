@@ -1,0 +1,123 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="fonts/fonts.css"><style>
+  @font-face { font-family:"Archivo Black"; src:url(fonts/ArchivoBlack-Regular.ttf); }
+  :root { --blue:#2b3bff; --yellow:#ffd23f; --pink:#ff6fb1; --cream:#f6f0e6; --ink:#14110f; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:1080px; height:1920px; overflow:hidden; background:var(--ink); }
+  #root { position:relative; width:1080px; height:1920px; overflow:hidden; font-family:"Inter Tight", sans-serif; color:#fff; }
+  .abs { position:absolute; } .layer { position:absolute; inset:0; }
+  .bp { position:absolute; inset:0; }                                   /* background colour panels */
+  #p1 { background:var(--blue); z-index:1; } #p2 { background:var(--pink); z-index:2; } #p3 { background:var(--yellow); z-index:3; }
+  #p4 { background:var(--cream); z-index:4; } #p5 { background:var(--ink); z-index:5; } #p6 { background:var(--blue); z-index:6; }
+  .halftone { position:absolute; inset:0; opacity:.16; mix-blend-mode:multiply; background-image:radial-gradient(circle, #000 28%, transparent 30%); background-size:22px 22px; -webkit-mask:linear-gradient(120deg, #000 0%, transparent 55%); mask:linear-gradient(120deg, #000 0%, transparent 55%); }
+  .gt { font-family:"Archivo Black", sans-serif; letter-spacing:-.035em; line-height:.86; white-space:nowrap; text-transform:uppercase; }
+  .spr { position:absolute; background-repeat:no-repeat; filter:drop-shadow(0 40px 36px rgba(0,0,0,.28)); }
+  .star { position:absolute; width:60px; height:60px; margin:-30px 0 0 -30px; z-index:40; filter:drop-shadow(0 0 10px rgba(255,255,255,.9)); }
+  #stage { left:0; top:0; width:1080px; height:1920px; perspective:5200px; z-index:20; }
+  /* ---------- phone (titanium, Apple-style beauty shot) ---------- */
+  #phoneRig { left:240px; top:300px; width:600px; height:1300px; transform-style:preserve-3d; }
+  #phone { left:0; top:0; width:600px; height:1300px; border-radius:98px; transform-style:preserve-3d;
+    background:linear-gradient(135deg,#e9ebef 0%,#9a9da5 18%,#f5f6f8 34%,#6a6d75 52%,#d3d5da 70%,#8b8e96 88%,#e4e6ea 100%);
+    box-shadow:0 60px 120px rgba(0,0,0,.45), 0 0 0 2px rgba(255,255,255,.35) inset; padding:7px; }
+  #bezel { position:absolute; left:7px; top:7px; right:7px; bottom:7px; border-radius:91px; background:#050506; }
+  #screen { position:absolute; left:20px; top:20px; width:560px; height:1260px; border-radius:80px; overflow:hidden; background:#0b0d1a; }
+  .btnL { position:absolute; left:-5px; width:6px; border-radius:3px; background:linear-gradient(90deg,#6a6d75,#d6d8dd); } .btnR { position:absolute; right:-5px; width:6px; height:190px; top:330px; border-radius:3px; background:linear-gradient(270deg,#6a6d75,#d6d8dd); }
+  #island { position:absolute; left:205px; top:16px; width:150px; height:42px; border-radius:22px; background:#000; z-index:30; }
+  #glare { position:absolute; inset:0; z-index:35; pointer-events:none; background:linear-gradient(110deg, rgba(255,255,255,0) 36%, rgba(255,255,255,.14) 46%, rgba(255,255,255,.02) 52%, rgba(255,255,255,0) 60%); transform:translateX(-120%); }
+  #rimGlint { position:absolute; inset:0; border-radius:98px; pointer-events:none; z-index:36; background:linear-gradient(100deg, rgba(255,255,255,0) 35%, rgba(255,255,255,.9) 50%, rgba(255,255,255,0) 65%); mix-blend-mode:overlay; opacity:0; }
+  .scr { position:absolute; inset:0; } .st { position:absolute; top:22px; font-size:22px; font-weight:700; z-index:25; color:#fff; }
+  .abs2 { position:absolute; }
+  #scrHome, #scrSwap { background:linear-gradient(180deg,#10163a 0%,#0a0e24 55%,#080b1c 100%); }
+  .hd { left:34px; top:84px; display:flex; align-items:center; gap:14px; font-size:27px; font-weight:800; }
+  .av { width:52px; height:52px; border-radius:50%; background:conic-gradient(from 200deg,var(--pink),var(--blue),var(--yellow),var(--pink)); }
+  .bell { right:34px; top:84px; width:52px; height:52px; border-radius:50%; background:rgba(255,255,255,.1); display:flex; align-items:center; justify-content:center; font-size:26px; }
+  #balL { left:34px; top:176px; font-size:22px; font-weight:700; letter-spacing:.16em; color:rgba(200,210,255,.6); }
+  #bal { left:34px; top:202px; width:500px; font-size:78px; font-weight:900; letter-spacing:-.04em; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  #delta { left:36px; top:298px; padding:7px 16px; border-radius:24px; background:rgba(120,255,180,.16); color:#7dffb4; font-weight:800; font-size:24px; }
+  #chart { left:20px; top:352px; width:520px; height:150px; }
+  #acts { left:34px; top:530px; width:492px; display:flex; justify-content:space-between; }
+  .act { width:132px; text-align:center; font-size:22px; font-weight:700; color:rgba(255,255,255,.85); }
+  .act b { display:flex; width:92px; height:92px; margin:0 auto 14px; border-radius:30px; align-items:center; justify-content:center; font-size:42px; background:rgba(255,255,255,.08); border:2px solid rgba(255,255,255,.14); }
+  .act.hot b { background:var(--yellow); color:var(--ink); border-color:transparent; box-shadow:0 0 40px rgba(255,210,63,.55); }
+  #asH { left:34px; top:704px; width:492px; font-size:26px; font-weight:800; } #asH span { float:right; margin-right:0; color:rgba(200,210,255,.6); font-size:22px; font-weight:700; }
+  .row { position:absolute; left:26px; width:508px; height:100px; border-radius:30px; background:rgba(255,255,255,.07); border:2px solid rgba(255,255,255,.08); display:flex; align-items:center; gap:18px; padding:0 22px; }
+  .tk { width:62px; height:62px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:30px; }
+  .row .n { flex:1; font-size:26px; font-weight:800; line-height:1.1; } .row .n small { display:block; margin-top:4px; font-size:20px; font-weight:600; color:rgba(200,210,255,.6); }
+  .row .v { text-align:right; font-size:26px; font-weight:800; line-height:1.1; font-variant-numeric:tabular-nums; } .row .v small { display:block; margin-top:4px; font-size:20px; font-weight:700; color:#7dffb4; }
+  #r1 { top:748px; } #r2 { top:860px; } #r3 { top:972px; }
+  .tabs { position:absolute; left:22px; right:22px; bottom:26px; height:96px; border-radius:48px; background:rgba(255,255,255,.1); border:2px solid rgba(255,255,255,.12); display:flex; justify-content:space-around; align-items:center; font-size:32px; z-index:20; backdrop-filter:blur(8px); }
+  .tabs i { font-style:normal; opacity:.55; } .tabs i.on { opacity:1; color:var(--yellow); }
+  #swT { position:absolute; left:0; top:84px; width:560px; text-align:center; font-size:30px; font-weight:900; }
+  .box { position:absolute; left:28px; width:504px; height:200px; border-radius:40px; background:rgba(255,255,255,.08); border:2px solid rgba(255,255,255,.12); padding:28px 32px; }
+  .box .l { font-size:20px; font-weight:700; letter-spacing:.16em; color:rgba(200,210,255,.6); } .box .a { margin-top:22px; font-size:70px; font-weight:900; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+  .box .t { position:absolute; right:28px; top:28px; display:flex; align-items:center; gap:10px; padding:7px 16px 7px 7px; border-radius:30px; background:rgba(255,255,255,.12); font-size:24px; font-weight:800; }
+  .box .t i { width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-style:normal; font-size:21px; font-weight:900; }
+  #bx1 { top:150px; } #bx2 { top:384px; }
+  #swA { position:absolute; left:228px; top:334px; width:104px; height:104px; border-radius:50%; background:var(--yellow); color:var(--ink); display:flex; align-items:center; justify-content:center; font-size:50px; font-weight:900; z-index:5; box-shadow:0 0 0 12px #0a0e24, 0 0 40px rgba(255,210,63,.55); }
+  .dr { position:absolute; left:34px; width:492px; display:flex; justify-content:space-between; font-size:23px; font-weight:600; color:rgba(200,210,255,.7); } .dr b { color:#fff; font-weight:800; }
+  #d1 { top:640px; } #d2 { top:690px; } #d3 { top:740px; }
+  #swB { position:absolute; left:28px; top:830px; width:504px; height:118px; border-radius:59px; background:var(--yellow); color:var(--ink); display:flex; align-items:center; justify-content:center; gap:18px; font-size:44px; font-weight:900; box-shadow:0 0 50px rgba(255,210,63,.45), 0 10px 0 #b5901a; }
+  #spin { display:none; width:44px; height:44px; border-radius:50%; border:7px solid rgba(20,17,15,.2); border-top-color:var(--ink); }
+  #done { position:absolute; inset:0; z-index:24; display:flex; flex-direction:column; align-items:center; justify-content:center; padding-bottom:120px; background:radial-gradient(circle at 50% 40%, rgba(255,210,63,.3), rgba(8,11,28,0) 60%), #080b1c; }
+  #done .ck { width:210px; height:210px; border-radius:50%; background:var(--yellow); display:flex; align-items:center; justify-content:center; box-shadow:0 0 110px rgba(255,210,63,.7); }
+  #done .tt { margin-top:38px; font-size:60px; font-weight:900; } #done .ss { margin-top:10px; font-size:28px; font-weight:600; color:rgba(200,210,255,.75); }
+  #finger { left:0; top:0; width:110px; height:110px; margin:-55px 0 0 -55px; border-radius:50%; background:radial-gradient(circle, rgba(255,255,255,.75), rgba(255,255,255,.2) 60%, rgba(255,255,255,0) 72%); z-index:50; }
+  #ripple { left:0; top:0; width:110px; height:110px; margin:-55px 0 0 -55px; border-radius:50%; border:6px solid #fff; z-index:50; }
+  .shadowFloor { left:270px; top:1560px; width:540px; height:60px; border-radius:50%; background:radial-gradient(ellipse, rgba(0,0,0,.4), rgba(0,0,0,0) 70%); z-index:19; }
+  /* type */
+  .T { z-index:10; } .Tabove { z-index:30; }
+  #s1a { left:-14px; top:300px; font-size:300px; color:#fff; } #s1b { left:-14px; top:560px; font-size:300px; color:#fff; }
+  #stamp { left:90px; top:1190px; padding:16px 40px 24px; background:var(--yellow); color:var(--ink); font-size:104px; transform:rotate(-4deg); box-shadow:0 14px 0 var(--ink); z-index:25; }
+  #s1logo { left:70px; top:232px; font-size:34px; letter-spacing:.3em; color:#fff; display:flex; align-items:center; gap:16px; font-weight:900; z-index:25; font-family:"Inter Tight"; }
+  #s1logo i { width:54px; height:54px; border-radius:17px; background:var(--yellow); color:var(--ink); font-style:normal; display:flex; align-items:center; justify-content:center; font-size:34px; letter-spacing:0; }
+  #s1tag { left:70px; top:1450px; font-size:30px; letter-spacing:.28em; font-weight:700; color:rgba(255,255,255,.85); z-index:25; }
+  #s2a { left:-10px; top:225px; font-size:240px; color:var(--ink); } #s2b { left:-10px; top:420px; font-size:240px; color:#fff; }
+  #chip1 { left:560px; top:610px; padding:14px 26px; border-radius:40px; background:#fff; color:var(--ink); font-weight:900; font-size:30px; z-index:32; box-shadow:0 18px 0 rgba(20,17,15,.12); }
+  #s3a { left:-10px; top:225px; font-size:200px; color:var(--ink); } #s3b { left:-10px; top:400px; font-size:200px; color:var(--blue); }
+  #sticker { left:600px; top:1330px; padding:18px 30px; border-radius:36px; background:#fff; color:var(--ink); font-size:30px; font-weight:900; z-index:32; box-shadow:0 14px 0 var(--ink); transform:rotate(5deg); line-height:1.15; } #sticker small { display:block; font-size:23px; color:#6a6a72; font-weight:700; }
+  #s4a { left:60px; top:226px; font-size:82px; color:var(--ink); font-family:"Inter Tight"; font-weight:900; letter-spacing:-.03em; z-index:30; }
+  #s4b { left:60px; top:334px; font-size:34px; letter-spacing:.2em; color:rgba(20,17,15,.55); font-weight:800; z-index:30; }
+  #s5a { left:70px; top:250px; font-size:170px; color:transparent; -webkit-text-stroke:4px #fff; } #s5b { left:70px; top:410px; font-size:170px; color:transparent; -webkit-text-stroke:4px #fff; } #s5c { left:70px; top:570px; font-size:170px; color:var(--yellow); }
+  #logoBig { left:0; top:300px; width:1080px; display:flex; flex-direction:column; align-items:center; gap:28px; z-index:25; }
+  #logoBig i { width:200px; height:200px; border-radius:62px; background:var(--yellow); color:var(--ink); font-style:normal; display:flex; align-items:center; justify-content:center; font-size:140px; font-family:"Archivo Black"; box-shadow:0 18px 0 var(--ink); }
+  #logoBig b { font-size:90px; letter-spacing:.28em; padding-left:.28em; font-weight:900; }
+  #cH { left:0; top:820px; width:1080px; text-align:center; font-size:84px; font-weight:900; line-height:1; letter-spacing:-.04em; z-index:25; } #cH span { color:var(--yellow); }
+  #cBtn { left:240px; top:1070px; width:600px; height:160px; border-radius:80px; background:var(--yellow); color:var(--ink); display:flex; align-items:center; justify-content:center; font-size:64px; font-weight:900; box-shadow:0 14px 0 var(--ink); z-index:25; }
+  #cFine { left:0; top:1290px; width:1080px; text-align:center; font-size:28px; letter-spacing:.2em; font-weight:700; color:rgba(255,255,255,.75); z-index:25; }
+  #flash { background:#fff; opacity:0; z-index:90; pointer-events:none; } #grain { opacity:.07; mix-blend-mode:overlay; z-index:80; background-image:repeating-radial-gradient(circle at 17% 23%, #fff 0 1px, transparent 1px 3px); pointer-events:none; }
+
+html,body{width:1080px;height:1080px} #root{width:1080px;height:1080px} #stage{width:1080px;height:1080px;position:absolute;left:0;top:0}
+#phoneRig{left:600px;top:470px;transform:rotate(-8deg) scale(.6);transform-origin:0 0} .t{position:absolute;font-family:"Archivo Black";text-transform:uppercase;letter-spacing:-.035em;line-height:.88;font-size:150px;z-index:5}</style></head><body><div id="root"><div class="bp" style="background:#ffd23f"><div class="halftone"></div></div><div class="t" style="left:60px;top:70px;color:#14110f">Swap in</div><div class="t" style="left:60px;top:225px;color:#2b3bff">one tap.</div><div id="stage" class="abs">
+    <div id="phoneRig" class="abs"><div id="phone">
+      <div class="btnL" style="top:250px;height:60px"></div><div class="btnL" style="top:340px;height:110px"></div><div class="btnL" style="top:470px;height:110px"></div><div class="btnR"></div>
+      <div id="bezel"></div>
+      <div id="screen">
+        <div id="island"></div><span class="st" style="left:44px">9:41</span><span class="st" style="right:44px">5G ▮▮▮</span>
+        <div id="scrHome" class="scr" style="display:none">
+          <div class="hd abs2"><div class="av"></div>Main wallet ⌄</div><div class="bell abs2">🔔</div>
+          <div id="balL" class="abs2">TOTAL BALANCE</div><div id="bal" class="abs2">$12,480.52</div><div id="delta" class="abs2">▲ 3.2% today</div>
+          <svg id="chart" class="abs2" viewBox="0 0 520 150"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dffb4" stop-opacity=".35"/><stop offset="1" stop-color="#7dffb4" stop-opacity="0"/></linearGradient></defs>
+            <path id="cf" d="M0 120 C50 112 80 80 120 90 C160 100 190 55 236 48 C280 40 300 78 346 44 C392 10 430 26 520 6 L520 150 L0 150Z" fill="url(#g1)"/>
+            <path id="cl" d="M0 120 C50 112 80 80 120 90 C160 100 190 55 236 48 C280 40 300 78 346 44 C392 10 430 26 520 6" fill="none" stroke="#7dffb4" stroke-width="6" stroke-linecap="round"/><circle cx="520" cy="6" r="10" fill="#fff"/></svg>
+          <div id="acts" class="abs2"><div class="act"><b>↑</b>Send</div><div class="act hot" id="actSwap"><b>⇄</b>Swap</div><div class="act"><b>＋</b>Buy</div></div>
+          <div id="asH" class="abs2">Assets <span>See all</span></div>
+          <div id="r1" class="row"><div class="tk" style="background:linear-gradient(135deg,#ff9bcf,#ff6fb1);color:#fff">€</div><div class="n">Euro Coin<small>1,420 EURC</small></div><div class="v">$1,690.00<small>+2.1%</small></div></div>
+          <div id="r2" class="row"><div class="tk" style="background:linear-gradient(135deg,#6b78ff,#2b3bff);color:#fff">$</div><div class="n">USD Coin<small>8,240 USDC</small></div><div class="v">$8,240.00<small>+0.0%</small></div></div>
+          <div id="r3" class="row"><div class="tk" style="background:linear-gradient(135deg,#ffe58a,#ffd23f);color:#14110f">K</div><div class="n">Kerno Points<small>2,550 KRN</small></div><div class="v">$2,550.52<small>+8.4%</small></div></div>
+          <div class="tabs"><i class="on">◉</i><i>↗</i><i>⇄</i><i>▦</i><i>⚙</i></div>
+        </div>
+        <div id="scrSwap" class="scr">
+          <div id="swT" class="abs2">Swap</div>
+          <div id="bx1" class="box"><div class="l">YOU PAY</div><div class="a">1,420</div><div class="t"><i style="background:#ff6fb1;color:#fff">€</i>EURC</div></div>
+          <div id="swA">⇅</div>
+          <div id="bx2" class="box"><div class="l">YOU GET</div><div class="a" id="getA">1,690.00</div><div class="t"><i style="background:#2b3bff;color:#fff">$</i>USDC</div></div>
+          <div id="d1" class="dr"><span>Rate</span><b>1 EURC = 1.19 USDC</b></div><div id="d2" class="dr"><span>Network fee</span><b>$0.12</b></div><div id="d3" class="dr"><span>Route</span><b>Best price · 3 s</b></div>
+          <div id="swB"><span id="swTxt">Swap</span><div id="spin"></div></div>
+          <div class="tabs"><i>◉</i><i>↗</i><i class="on">⇄</i><i>▦</i><i>⚙</i></div>
+          <div id="done" style="display:none"><div class="ck"><svg width="120" height="120" viewBox="0 0 130 130"><path id="ckp" d="M28 68 L55 94 L102 38" fill="none" stroke="#14110f" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="tt">Swapped</div><div class="ss">1,690 USDC · 3 seconds</div></div>
+        </div>
+        <div id="finger"></div><div id="ripple"></div>
+      </div>
+      <div id="glare"></div>
+    </div></div>
+  </div>
+  <img src="assets3d/seq/coin_pink_010.png" style="position:absolute;left:40px;top:640px;width:330px;transform:rotate(-8deg);z-index:33;filter:drop-shadow(0 30px 30px rgba(0,0,0,.28))"><img src="assets3d/seq/coin_blue_004.png" style="position:absolute;left:250px;top:780px;width:260px;transform:rotate(10deg);z-index:34;filter:drop-shadow(0 30px 30px rgba(0,0,0,.28))"><div style="position:absolute;left:60px;top:960px;font-family:'Inter Tight';font-weight:900;font-size:30px;letter-spacing:.3em;color:#14110f;z-index:35;display:flex;align-items:center;gap:14px"><span style="width:50px;height:50px;border-radius:16px;background:#14110f;color:#ffd23f;display:flex;align-items:center;justify-content:center;letter-spacing:0;font-family:'Archivo Black'">K</span>KERNO</div><svg viewBox="-24 -24 48 48" style="position:absolute;width:70px;height:70px;left:430px;top:520px;z-index:40;filter:drop-shadow(0 0 10px #fff)"><path d="M0,-22 Q2,-2 22,0 Q2,2 0,22 Q-2,2 -22,0 Q-2,-2 0,-22Z" fill="#fff"/></svg><svg viewBox="-24 -24 48 48" style="position:absolute;width:50px;height:50px;left:940px;top:260px;z-index:40;filter:drop-shadow(0 0 10px #fff)"><path d="M0,-22 Q2,-2 22,0 Q2,2 0,22 Q-2,2 -22,0 Q-2,-2 0,-22Z" fill="#fff"/></svg></div></body></html>
